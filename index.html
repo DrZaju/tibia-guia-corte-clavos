@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Modelo 3D - Guía de corte tibia</title>
+  <style>
+    body { margin: 0; font-family: Arial, sans-serif; background: #f4f4f4; }
+    .container { display: flex; height: 100vh; width: 100vw; }
+    .viewer { flex: 1; background: #000; }
+    iframe { width: 100%; height: 100%; border: none; }
+    .panel {
+      width: 340px; padding: 20px; background: #fff;
+      box-shadow: -2px 0 8px rgba(0,0,0,0.18); overflow-y: auto;
+    }
+    button {
+      width: 100%; margin-bottom: 10px; padding: 11px;
+      font-size: 14px; cursor: pointer; border: 1px solid #ccc;
+      border-radius: 6px; background: #f7f7f7;
+    }
+    button:hover { background: #e9e9e9; }
+    .main-button { font-weight: bold; background: #e6f0ff; }
+    p { font-size: 14px; color: #444; line-height: 1.4; }
+  </style>
+</head>
+
+<body>
+<div class="container">
+  <div class="viewer">
+    <iframe id="api-frame" allow="autoplay; fullscreen; xr-spatial-tracking" allowfullscreen></iframe>
+  </div>
+
+  <div class="panel">
+    <h2>Modelo 3D interactivo</h2>
+    <p>Tibia con lesión tumoral, guía de corte y clavos de fijación.</p>
+
+    <button onclick="toggleObject('Tibia')">Mostrar / ocultar tibia</button>
+    <button onclick="toggleObject('Tumor01')">Mostrar / ocultar tumor 01</button>
+    <button onclick="toggleObject('Tumor02')">Mostrar / ocultar tumor 02</button>
+    <button onclick="toggleObject('GuiaCorte')">Mostrar / ocultar guía de corte</button>
+    <button onclick="toggleObject('Clavo01')">Mostrar / ocultar clavo 01</button>
+    <button onclick="toggleObject('Clavo02')">Mostrar / ocultar clavo 02</button>
+    <button onclick="toggleObject('Clavo03')">Mostrar / ocultar clavo 03</button>
+    <button onclick="toggleObject('Clavo04')">Mostrar / ocultar clavo 04</button>
+    <button onclick="toggleObject('Clavo05')">Mostrar / ocultar clavo 05</button>
+    <button onclick="toggleObject('Clavo06')">Mostrar / ocultar clavo 06</button>
+    <button onclick="toggleObject('Clavo07')">Mostrar / ocultar clavo 07</button>
+
+    <button class="main-button" onclick="showAll()">Mostrar todo</button>
+    <button class="main-button" onclick="hideTumor()">Ocultar tumores</button>
+    <button class="main-button" onclick="showOnlyTumor()">Mostrar solo tumores</button>
+    <button class="main-button" onclick="showOnlyBone()">Mostrar solo tibia</button>
+    <button class="main-button" onclick="showOnlyGuide()">Mostrar solo guía</button>
+    <button class="main-button" onclick="showOnlyImplants()">Mostrar solo clavos</button>
+  </div>
+</div>
+
+<script src="https://static.sketchfab.com/api/sketchfab-viewer-1.12.1.js"></script>
+
+<script>
+  const modelUID = 'f762c79cef5141caba231f91d3b18be7';
+
+  const iframe = document.getElementById('api-frame');
+  const client = new Sketchfab(iframe);
+
+  let api;
+  let objectNodes = {};
+  let objectVisibility = {};
+
+  client.init(modelUID, {
+    autostart: 1,
+    ui_infos: 0,
+    ui_controls: 1,
+    ui_stop: 0,
+
+    success: function(apiInstance) {
+      api = apiInstance;
+      api.start();
+
+      api.addEventListener('viewerready', function() {
+        api.getNodeMap(function(err, nodes) {
+          if (err) return;
+
+          Object.keys(nodes).forEach(function(nodeID) {
+            const node = nodes[nodeID];
+            if (node.name) {
+              objectNodes[node.name] = node.instanceID;
+              objectVisibility[node.name] = true;
+            }
+          });
+
+          console.log(objectNodes);
+        });
+      });
+    },
+
+    error: function() {
+      alert('Error al cargar el modelo de Sketchfab');
+    }
+  });
+
+  function toggleObject(name) {
+    if (!api || !objectNodes[name]) {
+      alert('No se encontró el objeto: ' + name);
+      return;
+    }
+
+    if (objectVisibility[name]) {
+      api.hide(objectNodes[name]);
+      objectVisibility[name] = false;
+    } else {
+      api.show(objectNodes[name]);
+      objectVisibility[name] = true;
+    }
+  }
+
+  function showObject(name) {
+    if (api && objectNodes[name]) {
+      api.show(objectNodes[name]);
+      objectVisibility[name] = true;
+    }
+  }
+
+  function hideObject(name) {
+    if (api && objectNodes[name]) {
+      api.hide(objectNodes[name]);
+      objectVisibility[name] = false;
+    }
+  }
+
+  function hideAll() {
+    Object.keys(objectNodes).forEach(name => hideObject(name));
+  }
+
+  function showAll() {
+    Object.keys(objectNodes).forEach(name => showObject(name));
+  }
+
+  function hideTumor() {
+    hideObject('Tumor01');
+    hideObject('Tumor02');
+  }
+
+  function showOnlyTumor() {
+    hideAll();
+    showObject('Tumor01');
+    showObject('Tumor02');
+  }
+
+  function showOnlyBone() {
+    hideAll();
+    showObject('Tibia');
+  }
+
+  function showOnlyGuide() {
+    hideAll();
+    showObject('GuiaCorte');
+  }
+
+  function showOnlyImplants() {
+    hideAll();
+    showObject('Clavo01');
+    showObject('Clavo02');
+    showObject('Clavo03');
+    showObject('Clavo04');
+    showObject('Clavo05');
+    showObject('Clavo06');
+    showObject('Clavo07');
+  }
+</script>
+</body>
+</html>
